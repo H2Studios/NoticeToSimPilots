@@ -9,13 +9,13 @@ Gotchas found while working on this project. Each entry: a `##` heading, then **
 
 ## Sim facts in the C# code that have never been checked against a real sim
 
-**Symptom:** Nothing yet; these are assumptions that could fail on the first x64 run: facility message ids (28/29/30), airport-list record size (33 or 36 bytes), `bool` vs DWORD `IsListItem`, runway payload of 44 bytes, the export name `SimConnect_RequestFacilitiesList`, and whether runway `HEADING` is true or magnetic.
-**Workaround:** The code derives layouts from message length and logs the first facility message's id and size. On the x64 PC run the app with a flight loaded and send the log. A wrong layout shows up as no runway data, so runway crosses are skipped with a warning and nothing crashes.
+**Symptom:** Checked on the first x64 run (2026-11-29): facility message id 28 (the C-header numbering) with a DWORD header, the airport payload, the runway payload (cross placements were planned from it) and the export name `SimConnect_RequestFacilitiesList` all work. **Airport list:** a 41068-byte packet was rejected by the old rule "record size = body / `dwArraySize`", so nearby-airport detection found 0 airports and `--airports` was needed. The body (41040 bytes) divides by both 36 (packed, as the docs list the struct) and 40 (aligned), and `dwArraySize` was not logged, so the true layout is still unknown. Still unchecked: whether runway `HEADING` is true or magnetic.
+**Workaround:** `SimMessages.ParseAirportList` tries the `dwArraySize` size, then every size 33..64 that divides the body, and keeps the first where all records have a printable ident and a lat/lon in range. This is a guess from one packet size and has not run on the sim. If it fails again the log line `airport list: cannot decode ...` ends with the packet's first 96 bytes; use them to fix the size and delete the scan. Until then `--airports EGLL,...` pins airports by hand.
 
 ## Runway crosses are rejected by the sim
 
-**Symptom:** The runway-closed crosses spawn with the title `NTSP_ClosureCross`, which does not exist, so the sim returns an exception and the viewer shows "spawn failed" for those NOTAMs. Stock crane titles (`Construction_BigCrane01`) are also unreliable (reference project).
-**Workaround:** Build the custom SimObject package (Phase 0). Until then only the offline log shows what would be drawn.
+**Symptom:** The runway-closed crosses spawn with the title `NTSP_ClosureCross`, which does not exist, so the sim returns `CREATE_OBJECT_FAILED` and the viewer shows "spawn failed" for those NOTAMs. Seen on the first sim run (2026-11-29): the stock crane title `Construction_BigCrane01` is rejected the same way (8 obstacles at EGLL, retried about every 30 s). That title is not in the `dev-mode.log` either, so it probably does not exist in MSFS 2024 rather than failing for another reason.
+**Workaround:** Build the custom SimObject package (Phase 0), or find a stock title that exists in this install and set it under `ObjectTitles` in `appsettings.json`. Until then only the offline log shows what would be drawn.
 
 ## One runway per NOTAM
 

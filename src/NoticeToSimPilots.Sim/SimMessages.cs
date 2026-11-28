@@ -36,7 +36,8 @@ public static class SimMessages
     public const uint FacilityTypeRunway = 1;
 
     private const int AirportListHeaderSize = 28;   // header 12 bytes, requestId @12, arraySize @16, entryNumber @20, outOf @24
-    private const int AirportRecordMinSize = 33;    // C header: char Icao[9] + 3 doubles. Docs: Ident[9] + Region[3] + 3 doubles (36)
+    private const int AirportRecordMinSize = 33;    // C header: char Icao[9] + 3 doubles. Docs: Ident[9] + Region[3] + 3 doubles (36; 40 if aligned)
+    private const int AirportRecordMaxSize = 64;
     private const int FacilityDataEndSize = 16;
     private const int FacilityDataMinSize = 48;     // 28-byte header with DWORD fields + the smallest payload (airport, 20 bytes)
     private const int AirportPayloadLength = 20;    // lat f64, lon f64, nRunways i32
@@ -107,8 +108,8 @@ public static class SimMessages
     }
 
     /// <summary>
-    /// Decodes one SIMCONNECT_RECV_AIRPORT_LIST packet. Record size is derived from the message: (length - 28) / arraySize.
-    /// This covers the 33-byte C header layout and the 36-byte docs layout. Returns null when the packet cannot be decoded.
+    /// Decodes one SIMCONNECT_RECV_AIRPORT_LIST packet. The record size comes from the data (see AirportRecordSize), which covers
+    /// the 33-byte C header layout, the 36-byte packed docs layout and the 40-byte aligned one. Returns null when it cannot be decoded.
     /// </summary>
     public static AirportListPacket? ParseAirportList(ReadOnlySpan<byte> m)
     {
@@ -116,13 +117,9 @@ public static class SimMessages
         uint requestId = U32(m, 12), arraySize = U32(m, 16), entry = U32(m, 20), outOf = U32(m, 24);
         int body = m.Length - AirportListHeaderSize;
         if (body == 0) return new AirportListPacket(requestId, entry, outOf, Array.Empty<AirportEntry>());
-        if (arraySize == 0 || arraySize > (uint)body || body % (int)arraySize != 0)
-            return Unparsable<AirportListPacket>("airport list", m);
+        if (AirportRecordSize(m, body, arraySize) is not int recordSize) return Unparsable<AirportListPacket>("airport list", m);
 
-        int count = (int)arraySize;
-        int recordSize = body / count;
-        if (recordSize < AirportRecordMinSize) return Unparsable<AirportListPacket>("airport list", m);
-
+        int count = body / recordSize;
         var airports = new List<AirportEntry>(count);
         for (int i = 0; i < count; i++)
         {
@@ -133,6 +130,37 @@ public static class SimMessages
                 F64(m, o + recordSize - 16)));
         }
         return new AirportListPacket(requestId, entry, outOf, airports);
+    }
+
+    // shortcut: on MSFS 2024 a real 41068-byte packet was rejected by "record size = body / dwArraySize" (dwArraySize was not logged).
+    // So try that size first, then every size 33..64 that divides the body, and take the first where every record looks like an airport.
+    // Replace with the fixed size once the layout is confirmed on the x64 PC (the failure log now includes the packet's first bytes).
+    private static int? AirportRecordSize(ReadOnlySpan<byte> m, int body, uint arraySize)
+    {
+        int fromArraySize = arraySize > 0 && arraySize <= (uint)body && body % (int)arraySize == 0 ? body / (int)arraySize : 0;
+        foreach (int size in Enumerable.Range(AirportRecordMinSize, AirportRecordMaxSize - AirportRecordMinSize + 1).Prepend(fromArraySize))
+        {
+            if (size >= AirportRecordMinSize && body % size == 0 && AllLookLikeAirports(m, size)) return size;
+        }
+        return null;
+    }
+
+    /// <summary>True when every record has a printable non-empty ident and a latitude and longitude in range (the doubles are the last 24 bytes).</summary>
+    private static bool AllLookLikeAirports(ReadOnlySpan<byte> m, int recordSize)
+    {
+        for (int o = AirportListHeaderSize; o + recordSize <= m.Length; o += recordSize)
+        {
+            ReadOnlySpan<byte> ident = m.Slice(o, 9);
+            int length = ident.IndexOf((byte)0);
+            if (length < 0) length = ident.Length;
+            if (length == 0) return false;
+            foreach (byte b in ident[..length])
+                if (b <= 0x20 || b > 0x7E) return false;
+
+            double lat = F64(m, o + recordSize - 24), lon = F64(m, o + recordSize - 16);
+            if (!(lat is >= -90.0 and <= 90.0 && lon is >= -180.0 and <= 180.0)) return false;
+        }
+        return true;
     }
 
     // shortcut: doc page says FACILITY_DATA / FACILITY_DATA_END are 29 / 30, the C header says 28 / 29. Both are accepted
@@ -239,7 +267,8 @@ public static class SimMessages
         if (Interlocked.Exchange(ref _unparsableWarned, 1) == 0)
         {
             uint dwSize = m.Length >= 4 ? U32(m, 0) : 0;
-            Log.Warn($"{what}: cannot decode a message with dwSize {dwSize} ({m.Length} bytes); ignoring it. Later ones are not logged.");
+            Log.Warn($"{what}: cannot decode a message with dwSize {dwSize} ({m.Length} bytes); ignoring it. Later ones are not logged. " +
+                     $"First bytes: {Convert.ToHexString(m[..Math.Min(m.Length, 96)])}");
         }
         return null;
     }

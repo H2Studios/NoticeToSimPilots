@@ -2,7 +2,7 @@
 
 ## Current state
 
-Phase 1 core exists as C# / .NET 10 (LTS) code and passes 227 unit tests on the ARM64 dev laptop. The full pipeline runs offline: `--provider fixture --no-sim` fetches NOTAMs, classifies them, plans objects, "spawns" them to a log and serves the viewer. **Nothing sim-facing has ever run**: there is no MSFS, SDK or `SimConnect.dll` on this machine. The Notamify provider has never talked to the real service (no key). Test NOTAM source is now NOTAC (`--provider notac`, `NOTAC_API_KEY`), written from its docs and not yet run with a real token (a fake one gets the expected 401). It syncs through NOTAC's delta feed into a SQLite mirror, so after the first load it fetches only changes. 251 tests pass. Nothing is committed yet.
+Phase 1 core exists as C# / .NET 10 (LTS) code and passes 253 unit tests on the ARM64 dev laptop. The full pipeline runs offline: `--provider fixture --no-sim` fetches NOTAMs, classifies them, plans objects, "spawns" them to a log and serves the viewer. **First sim run done 2026-11-29** (x64 PC, MSFS 2024, parked at EGLL, `--provider notac --airports EGLL`): SimConnect connects, facility data for EGLL decodes (runways included), NOTAC returned 33 NOTAMs (9,994 credits left) and the app planned spawns. **No object appeared**: the sim rejected every spawn (see Next). The airport list failed to decode, so without `--airports` no airport was found; a fix is written but not yet run on the sim. The Notamify provider has never talked to the real service (no key). NOTAC syncs through its delta feed into a SQLite mirror, so after the first load it fetches only changes.
 
 ## Done
 
@@ -18,12 +18,12 @@ Phase 1 core exists as C# / .NET 10 (LTS) code and passes 227 unit tests on the 
 - 2026-11-28: `NotacProvider` added (test provider, see decisions.md and known-issues.md), wired into config, command line and `ProviderFactory`; `NotamifyJson` helpers made `internal` and shared.
 - 2026-11-28: NOTAC provider moved to the delta feed with a persistent mirror (`NotamCache.DeltaApply/DeltaLoad/DeltaState`). The cache is now created in `Program` before the provider. 24 new tests (provider and cache); a mutation check of the cursor-sharing logic failed the expected test.
 
+- 2026-11-29: First sim run analysed (`ntsp-run.log`, `dev-mode.log`). Confirmed on the real sim: facility message id 28 (FACILITY_DATA, the C-header numbering), airport payload at the DWORD layout (`dwSize 60`), runway data decoded well enough to plan both cross placements, NOTAC delta feed works with a real token. Not confirmed: whether runway `HEADING` is true or magnetic (no spawn succeeded). Found: the airport list packet (`dwSize 41068`) was rejected by `ParseAirportList`, so nearby-airport detection returned 0 airports after the 10 s timeout. `ParseAirportList` now finds the record size from the data (see known-issues) and a failed decode logs the packet's first 96 bytes. Two new tests rebuild the 41068-byte packet at 36 and 40 bytes per record; both fail on the old parser. 253 tests pass.
+
 ## Next
 
-1. **On the x64 PC** (needs MSFS 2024 with a flight loaded): `dotnet publish src/NoticeToSimPilots.App -c Release -r win-x64`, set `SIMCONNECT_DLL` to the SDK's `SimConnect.dll` and `NOTAC_API_KEY` to a NOTAC token (request one from NOTAC), run it with `--provider notac`, and send back the console log. What to look for:
-   - the first facility message's id and size, and one real airport's runway data (the facility decoding is built from conflicting docs, see known-issues);
-   - whether a stock crane title spawns and stays;
-   - whether the runway heading is true or magnetic.
+1. **Re-run on the x64 PC without `--airports`** (pull, `dotnet publish src/NoticeToSimPilots.App -c Release -r win-x64`, same `SIMCONNECT_DLL` and `NOTAC_API_KEY`) with a flight loaded, and send back `ntsp-run.log`. Expected: an `Airport list` line is gone, EGLL and its neighbours are found. If the warning `airport list: cannot decode ...` returns, it now ends with the packet's first bytes; send that line.
+   - Spawns will still fail until titles exist (next item). Still to check once one succeeds: that a stock title spawns and stays, and whether the runway heading is true or magnetic.
 2. Phase 0 is still open: build the custom SimObject package (`NTSP_ClosureCross` does not exist, so runway crosses will be rejected by the sim), run `spawn_simobject.py`, and answer questions 2-4 in `roadmap.md`.
 3. 1 December 2026: apply for the SkyLink free trial (`skylinkapi.com/apply/`), then add a SkyLink provider from its public OpenAPI spec. Worth one email to notams@faa.gov about the FAA feed for the product.
 4. Notamify: get a key, run the provider once against the real API, and confirm the status codes for no credits, rate limit and unknown airport (assumed, not seen).

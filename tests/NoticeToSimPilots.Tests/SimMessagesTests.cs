@@ -209,6 +209,25 @@ public class SimMessagesTests
         Assert.Equal(new AirportEntry("KSEA", 47.4502, -122.3088), packet.Airports[1]);
     }
 
+    // The real MSFS 2024 packet was 41068 bytes (28 + 41040), and 41040 divides by both 36 and 40, so the record check must tell them apart.
+    [Theory]
+    [InlineData(36, 1140)]
+    [InlineData(40, 1026)]
+    public void ParseAirportList_FindsRecordSizeWhenArraySizeDoesNotDivideTheBody(int recordSize, int count)
+    {
+        var records = Enumerable.Range(0, count).Select(i => ($"E{i:D4}", 40.0 + i * 0.001, -1.0 - i * 0.001)).ToArray();
+        byte[] m = AirportListPacketBytes(recordSize, 42, 0, 35, records);
+        PutU32(m, 16, 37000);   // dwArraySize that does not divide the body
+        Assert.Equal(41068, m.Length);
+
+        AirportListPacket? packet = SimMessages.ParseAirportList(m);
+
+        Assert.NotNull(packet);
+        Assert.Equal(count, packet!.Airports.Count);
+        Assert.Equal(new AirportEntry(records[0].Item1, records[0].Item2, records[0].Item3), packet.Airports[0]);
+        Assert.Equal(new AirportEntry(records[^1].Item1, records[^1].Item2, records[^1].Item3), packet.Airports[^1]);
+    }
+
     [Theory]
     [InlineData(0u, 1u, true)]
     [InlineData(0u, 2u, false)]
