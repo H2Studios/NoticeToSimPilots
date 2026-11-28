@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, why.
 
+## 2026-11-28: Target .NET 10 (LTS), not .NET 8
+
+- **Decision:** All projects target `net10.0` (set once in `Directory.Build.props`); `Microsoft.Data.Sqlite` is `10.0.*`. Replaces the ".NET 8" choice of 2026-11-26.
+- **Why:** .NET 8 reached end of support on 2026-11-10, so a paid release on it would ship an unpatched runtime. .NET 10 is the current LTS (about three years of support). .NET 11 shipped on 2026-11-10 but is a short-term release (24 months) and nothing here needs its features. The sim has not been run yet, so this is the cheapest time to move.
+- **Consequence:** both the ARM64 laptop and the x64 sim PC need the .NET 10 SDK. Check the end-of-support date on Microsoft's support policy page before the first release.
+
 ## 2026-11-28: NOTAC is the test NOTAM source
 
 - **Decision:** `--provider notac` (`NotacProvider`) is what we test with, alongside the offline fixture. Keyed by `NOTAC_API_KEY` (a `lb_` token issued on request). It is a **test provider and does not ship**: its terms for a commercial product are unchecked. Notamify stays the intended paid source.

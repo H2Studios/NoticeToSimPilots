@@ -6,7 +6,7 @@ Everything in this document is a **proposal**. Nothing has been built, prototype
 
 ### 1.1 Tray app (proposed)
 
-- **Technology:** C# with .NET 8 (decided 2026-11-26). SimConnect is called by P/Invoke, not through Microsoft's managed library.
+- **Technology:** C# with .NET 10 LTS (decided 2026-11-26, moved from .NET 8 on 2026-11-28). SimConnect is called by P/Invoke, not through Microsoft's managed library.
 - **Responsibilities:**
   - Track aircraft position from SimConnect.
   - Decide which airports are in scope (radius mode, or flight plan mode in a later phase).
@@ -81,7 +81,7 @@ The add-on must be light on performance. The figures below are targets to test a
 
 | Area | Proposed choice | Basis | Status |
 |---|---|---|---|
-| Tray app language | C# / .NET 8 | Owner's choice (2026-11-26). Written on ARM64, built and tested on x64. | **Decided.** Phase 1 core is built (no tray icon yet). |
+| Tray app language | C# / .NET 10 LTS | Owner's choice (2026-11-26). Written on ARM64, built and tested on x64. | **Decided.** Phase 1 core is built (no tray icon yet). |
 | Sim interface | SimConnect `_EX1` object creation, called by P/Invoke into `SimConnect.dll` | Official docs recommend `_EX1` (a). No managed SDK library, so the project builds anywhere. | Coded and unit-tested, **never run against a sim**. |
 | Object models | Original models, compiled with MSFS SDK | Raw glTF cannot be spawned (b). Stock titles are unreliable (b). | Proposed. |
 | Airport layout | SimConnect facilities API | Documented TAXI_POINT, TAXI_PATH and related fields (a). | Proposed. Third-party scenery coverage not verified (c). |

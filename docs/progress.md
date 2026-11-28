@@ -2,7 +2,7 @@
 
 ## Current state
 
-Phase 1 core exists as C# / .NET 8 code and passes 227 unit tests on the ARM64 dev laptop. The full pipeline runs offline: `--provider fixture --no-sim` fetches NOTAMs, classifies them, plans objects, "spawns" them to a log and serves the viewer. **Nothing sim-facing has ever run**: there is no MSFS, SDK or `SimConnect.dll` on this machine. The Notamify provider has never talked to the real service (no key). Test NOTAM source is now NOTAC (`--provider notac`, `NOTAC_API_KEY`), written from its docs and not yet run with a real token (a fake one gets the expected 401). It syncs through NOTAC's delta feed into a SQLite mirror, so after the first load it fetches only changes. 251 tests pass. Nothing is committed yet.
+Phase 1 core exists as C# / .NET 10 (LTS) code and passes 227 unit tests on the ARM64 dev laptop. The full pipeline runs offline: `--provider fixture --no-sim` fetches NOTAMs, classifies them, plans objects, "spawns" them to a log and serves the viewer. **Nothing sim-facing has ever run**: there is no MSFS, SDK or `SimConnect.dll` on this machine. The Notamify provider has never talked to the real service (no key). Test NOTAM source is now NOTAC (`--provider notac`, `NOTAC_API_KEY`), written from its docs and not yet run with a real token (a fake one gets the expected 401). It syncs through NOTAC's delta feed into a SQLite mirror, so after the first load it fetches only changes. 251 tests pass. Nothing is committed yet.
 
 ## Done
 
