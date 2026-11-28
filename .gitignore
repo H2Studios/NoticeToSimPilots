@@ -1,0 +1,6 @@
+bin/
+obj/
+*.db
+publish/
+.vs/
+TestResults/

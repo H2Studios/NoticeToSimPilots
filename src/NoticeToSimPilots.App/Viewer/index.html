@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoticeToSimPilots</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --fg: #16191d;
+    --muted: #5a6270;
+    --line: #d5dae1;
+    --accent: #1d4ed8;
+    --warn: #b45309;
+    --banner-bg: #fff4e0;
+    --banner-fg: #7c2d12;
+    --insim-bg: #e8f5ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1216;
+      --panel: #171b21;
+      --fg: #e6e9ef;
+      --muted: #9aa4b2;
+      --line: #2c333d;
+      --accent: #7cb3ff;
+      --warn: #fbbf24;
+      --banner-bg: #3a2a10;
+      --banner-fg: #ffd9a0;
+      --insim-bg: #16301f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  .banner { background: var(--banner-bg); color: var(--banner-fg); border-radius: 6px; padding: 10px 12px; font-weight: 600; margin-bottom: 12px; }
+  .status { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 12px; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .muted { color: var(--muted); }
+  .error { color: var(--warn); font-weight: 600; min-height: 1em; margin-bottom: 8px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .filters select, .filters input[type="search"] { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; min-height: 36px; }
+  .filters input[type="search"] { flex: 1 1 200px; }
+  .filters label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+  .table-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  tr.in-sim { background: var(--insim-bg); }
+  td .reason { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  td .warn { font-size: 13px; margin-top: 2px; }
+  td.empty { color: var(--muted); text-align: center; }
+  @media (max-width: 720px) {
+    .wrap { padding: 16px; }
+    .table-wrap { overflow: visible; border: none; background: none; }
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 10px; padding: 4px 0; }
+    tr.in-sim { background: var(--insim-bg); }
+    td { border: none; padding: 4px 12px; overflow-wrap: anywhere; }
+    td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); }
+    td.empty { text-align: left; }
+    td.empty::before { content: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>NoticeToSimPilots</h1>
+  <div class="banner" role="note">Not for real-world navigation. Information may be incomplete or wrong. Consult official NOTAM sources and your own briefing before flight.</div>
+
+  <section class="status" aria-live="polite">
+    <span id="aircraft">Aircraft: waiting</span>
+    <span id="provider" class="muted"></span>
+    <span id="lastFetch" class="muted"></span>
+    <span id="live" class="muted"></span>
+    <span id="warning" class="warn" hidden></span>
+  </section>
+  <div id="error" class="error" role="alert"></div>
+
+  <section class="filters" aria-label="Filters">
+    <select id="airport" aria-label="Airport"></select>
+    <select id="kind" aria-label="Kind"></select>
+    <label><input type="checkbox" id="inSimOnly"> In sim only</label>
+    <input type="search" id="search" placeholder="Search NOTAM number, message or reason" aria-label="Search">
+  </section>
+  <p id="count" class="muted"></p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Airport</th><th>Kind</th><th>Status</th><th>In sim</th><th>NOTAM</th><th>Message</th><th>Valid until</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var KIND = { obstacle: 'Obstacle', runwayClosed: 'Runway closed', taxiwayClosed: 'Taxiway closed', other: 'Other' };
+  var STATUS = { placeable: 'Placeable', listOnly: 'List only', noPosition: 'No position',
+                 noAirportData: 'No airport data', expired: 'Expired', outOfRange: 'Out of range' };
+  var notams = [];
+  var busy = false;
+
+  function $(id) { return document.getElementById(id); }
+  function label(map, key) { return key == null ? '' : (map[key] || String(key)); }
+  function fmtLocal(iso) {
+    if (!iso) return 'never';
+    var d = new Date(iso);
+    return isNaN(d) ? String(iso) : d.toLocaleString();
+  }
+  function fmtUtc(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? String(iso) : d.toISOString().slice(0, 16).replace('T', ' ') + 'Z';
+  }
+  function cell(tr, name, text) {
+    var td = document.createElement('td');
+    td.setAttribute('data-label', name);
+    td.textContent = text;
+    tr.appendChild(td);
+    return td;
+  }
+
+  async function getJson(url) {
+    var r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error(url + ' returned HTTP ' + r.status);
+    return r.json();
+  }
+
+  function renderStatus(s) {
+    $('aircraft').textContent = s.aircraft
+      ? 'Aircraft ' + s.aircraft.lat.toFixed(5) + ', ' + s.aircraft.lon.toFixed(5) + ' hdg ' + Math.round(s.aircraft.headingTrue) + ' deg'
+      : 'Aircraft: no position';
+    $('provider').textContent = 'Provider: ' + s.provider;
+    $('lastFetch').textContent = 'Last fetch: ' + fmtLocal(s.lastFetch);
+    $('live').textContent = 'Live objects: ' + s.liveObjects;
+    $('warning').textContent = s.warning || '';
+    $('warning').hidden = !s.warning;
+  }
+
+  // Keeps the current choice when the options are rebuilt on refresh.
+  function fillSelect(select, options) {
+    var keep = select.value;
+    select.replaceChildren();
+    options.forEach(function (o) { select.appendChild(new Option(o.label, o.value)); });
+    select.value = options.some(function (o) { return o.value === keep; }) ? keep : '';
+  }
+
+  function fillFilters(status, items) {
+    var icaos = {};
+    status.airports.forEach(function (a) { icaos[a] = true; });
+    items.forEach(function (v) { icaos[v.icao] = true; });
+    var kinds = {};
+    items.forEach(function (v) { kinds[v.kind] = true; });
+    fillSelect($('airport'), [{ value: '', label: 'All airports' }].concat(
+      Object.keys(icaos).sort().map(function (a) { return { value: a, label: a }; })));
+    fillSelect($('kind'), [{ value: '', label: 'All kinds' }].concat(
+      Object.keys(kinds).sort().map(function (k) { return { value: k, label: label(KIND, k) }; })));
+  }
+
+  function visible() {
+    var airport = $('airport').value, kind = $('kind').value;
+    var onlyInSim = $('inSimOnly').checked;
+    var q = $('search').value.trim().toLowerCase();
+    return notams.filter(function (v) {
+      if (airport && v.icao !== airport) return false;
+      if (kind && v.kind !== kind) return false;
+      if (onlyInSim && !v.inSim) return false;
+      if (q) {
+        var hay = [v.number, v.icao, v.kind, v.status, v.message, v.reason, v.qcode].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    }).sort(function (a, b) {
+      if (a.inSim !== b.inSim) return a.inSim ? -1 : 1;
+      if (a.icao !== b.icao) return a.icao < b.icao ? -1 : 1;
+      return a.number < b.number ? -1 : a.number > b.number ? 1 : 0;
+    });
+  }
+
+  function buildRow(v) {
+    var tr = document.createElement('tr');
+    if (v.inSim) tr.className = 'in-sim';
+    cell(tr, 'Airport', v.icao);
+    cell(tr, 'Kind', label(KIND, v.kind));
+    cell(tr, 'Status', label(STATUS, v.status));
+    cell(tr, 'In sim', v.inSim ? 'Yes' : 'No');
+    cell(tr, 'NOTAM', v.number);
+
+    var msg = document.createElement('td');
+    msg.setAttribute('data-label', 'Message');
+    var text = document.createElement('div');
+    text.textContent = v.message;
+    msg.appendChild(text);
+    var reason = document.createElement('div');
+    reason.className = 'reason';
+    reason.textContent = v.reason;
+    msg.appendChild(reason);
+    if (v.spawnError) {
+      var err = document.createElement('div');
+      err.className = 'warn';
+      err.textContent = v.spawnError;
+      msg.appendChild(err);
+    }
+    tr.appendChild(msg);
+
+    cell(tr, 'Valid until', v.isPermanent ? 'permanent' : (v.endsAt ? fmtUtc(v.endsAt) : '-'));
+    return tr;
+  }
+
+  function render() {
+    var list = visible();
+    var body = $('rows');
+    body.replaceChildren();
+    if (list.length === 0) {
+      var tr = document.createElement('tr');
+      var td = document.createElement('td');
+      td.className = 'empty';
+      td.colSpan = 7;
+      td.textContent = notams.length === 0 ? 'No NOTAMs yet.' : 'No NOTAMs match the filters.';
+      tr.appendChild(td);
+      body.appendChild(tr);
+    } else {
+      list.forEach(function (v) { body.appendChild(buildRow(v)); });
+    }
+    $('count').textContent = 'Showing ' + list.length + ' of ' + notams.length + ' NOTAMs';
+  }
+
+  async function refresh() {
+    if (busy) return;
+    busy = true;
+    try {
+      var results = await Promise.all([getJson('api/status'), getJson('api/notams')]);
+      renderStatus(results[0]);
+      notams = results[1];
+      fillFilters(results[0], notams);
+      render();
+      $('error').textContent = '';
+    } catch (e) {
+      $('error').textContent = 'Cannot reach the local viewer server (' + e.message + '). Retrying...';
+    } finally {
+      busy = false;
+    }
+  }
+
+  ['airport', 'kind', 'inSimOnly', 'search'].forEach(function (id) {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+  refresh();
+  setInterval(refresh, 5000);
+})();
+</script>
+</body>
+</html>

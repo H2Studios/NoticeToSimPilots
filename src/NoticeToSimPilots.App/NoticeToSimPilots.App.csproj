@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\NoticeToSimPilots.Core\NoticeToSimPilots.Core.csproj" />
+    <ProjectReference Include="..\NoticeToSimPilots.Sim\NoticeToSimPilots.Sim.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <AssemblyName>NoticeToSimPilots</AssemblyName>
+    <RootNamespace>NoticeToSimPilots.App</RootNamespace>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <EmbeddedResource Include="Viewer\index.html" LogicalName="index.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

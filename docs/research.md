@@ -96,6 +96,13 @@ The table below lists what was found in web searches in November 2026. Vendor pa
 - A user-supplied key moves the data cost and the provider's terms onto the user's own account, which suits a one-time fee. Notamify's ban on sharing keys with third parties needs a direct answer on whether a user entering their own key into a third-party app is allowed (c).
 - Per-credit pricing (Notamify) makes every shared-cache refresh cost money. Flat-rate plans, or the FAA NMS if access is granted, suit a hosted cache better. This is an inference, not a quote.
 
+### 2.5 Findings while building Phase 1 (2026-11-26)
+
+- **Notamify V2 contract (from vendor docs and OpenAPI, not called live):** `GET https://api.notamify.com/api/v2/notams?location=ICAO&page=N&per_page=30`, header `Authorization: Bearer <key>`, at most 5 airports per request, 20 requests a minute, 1 credit per page. Structured `affected_elements` (type RUNWAY / TAXIWAY, effect CLOSED) are usable as a hint; there is no parsed Q-line and no obstacle height field, so coordinates and heights come from the raw text. Error bodies come in two shapes (`{"error":..}` and `{"status":"error","message":..}`).
+- **Free provider for testing:** NATS UK PIB, `GET https://pibs.nats.co.uk/operational/pibs/PIB.xml`, no key, about 2.1 MB, 1,437 NOTAMs on 2026-11-26, UK airports only, undocumented, no licence stated. Dev only. Validity is `YYMMDDHHMM`; `PERM` and `EST` end values occur. Run over the whole feed: 334 obstacle NOTAMs (all `QOB**`), 16 runway closures, 23 taxiway closures. 14 other NOTAMs mention a crane or tower only in passing and are not obstacles.
+- **Other free options:** SkyLink v3.1 (`x-api-key`, trial application opens 1 December 2026, capped, non-US coverage unconfirmed), ICAO API Data Service (100 calls in total), PreflightAPI (site failed TLS). FAA NMS needs an email request.
+- **SimConnect facilities (documentation only, unverified):** runway lat/lon is the centre, with heading and length, so the two ends are computed. Doc pages and `SimConnect.h` disagree on message ids and types; see `known-issues.md`.
+
 ## 3. EFB (electronic flight bag)
 
 - (a) MSFS 2024 has an EFB API. Apps are written in TypeScript or JSX, built with Node and npm from a template sample, and shipped as an add-on package. Once packaged, they appear in the EFB for all aircraft.

@@ -6,7 +6,7 @@ Everything in this document is a **proposal**. Nothing has been built, prototype
 
 ### 1.1 Tray app (proposed)
 
-- **Proposed technology:** C# with .NET. The reason given is that Microsoft ships a managed SimConnect library. The reference project shows that Python also works (b).
+- **Technology:** C# with .NET 8 (decided 2026-11-26). SimConnect is called by P/Invoke, not through Microsoft's managed library.
 - **Responsibilities:**
   - Track aircraft position from SimConnect.
   - Decide which airports are in scope (radius mode, or flight plan mode in a later phase).
@@ -81,12 +81,12 @@ The add-on must be light on performance. The figures below are targets to test a
 
 | Area | Proposed choice | Basis | Status |
 |---|---|---|---|
-| Tray app language | C# / .NET | Managed SimConnect library from Microsoft. | Proposed. Python (reference project) is the alternative. |
-| Sim interface | SimConnect `_EX1` object creation | Official docs recommend `_EX1` (a). | Proposed. Not tested by us. |
+| Tray app language | C# / .NET 8 | Owner's choice (2026-11-26). Written on ARM64, built and tested on x64. | **Decided.** Phase 1 core is built (no tray icon yet). |
+| Sim interface | SimConnect `_EX1` object creation, called by P/Invoke into `SimConnect.dll` | Official docs recommend `_EX1` (a). No managed SDK library, so the project builds anywhere. | Coded and unit-tested, **never run against a sim**. |
 | Object models | Original models, compiled with MSFS SDK | Raw glTF cannot be spawned (b). Stock titles are unreliable (b). | Proposed. |
 | Airport layout | SimConnect facilities API | Documented TAXI_POINT, TAXI_PATH and related fields (a). | Proposed. Third-party scenery coverage not verified (c). |
-| Local cache | Local database (SQLite is used by the reference project) | Reference project (b). | Proposed. |
-| Settings and viewer UI | Web page served on localhost | Reuse in EFB later. | Proposed. |
+| Local cache | SQLite (`Microsoft.Data.Sqlite`), 15-minute TTL per airport | Reference project (b). | Built. |
+| Settings and viewer UI | Web page served on localhost (`HttpListener`, CORS `*`) | Reuse in EFB later. | Viewer built. No settings UI yet. |
 | EFB app | MSFS 2024 EFB API, TypeScript or JSX, Node and npm | Official docs (a). | Proposed, later phase. |
 | Backend | Small service that holds the NOTAM key and caches results | Keys cannot be shipped in a desktop app. | Proposed, conditional on provider terms. |
 | Installer | To be chosen | Not yet researched. | Open. |
@@ -94,7 +94,6 @@ The add-on must be light on performance. The figures below are targets to test a
 ## 5. Open architecture questions
 
 - Which NOTAM provider is used. This decides whether the backend is needed.
-- Whether the tray app is written in C# or Python. This is a choice between two options with a working reference (b) and a managed SimConnect library (a).
 - How the license key and activation work for a one-time fee.
 - How updates are delivered to users.
 - Whether the viewer is a separate program or only a page served by the tray app.

@@ -1,0 +1,219 @@
+{
+  "notams": [
+    {
+      "id": "5b1e0c7a-3f2d-4e8a-9c41-0a7d2e6f1b01",
+      "notam_number": "A4012/26",
+      "location": "EGLL",
+      "icao_code": "EGLL",
+      "starts_at": "2026-01-01T00:00:00Z",
+      "ends_at": "2099-12-31T23:59:00Z",
+      "issued_at": "2025-12-18T09:12:00Z",
+      "is_estimated": false,
+      "is_permanent": false,
+      "message": "RWY 09R/27L CLSD.",
+      "icao_message": "A4012/26 NOTAMN\nQ) EGTT/QMRLC/IV/NBO/A/000/999/5128N00028W005\nA) EGLL B) 2601010000 C) 2912312359\nE) RWY 09R/27L CLSD.",
+      "qcode": "QMRLC",
+      "classification": "INTL",
+      "notam_type": "N",
+      "interpretation": {
+        "description": "Runway 09R/27L is closed.",
+        "excerpt": "RWY 09R/27L CLSD.",
+        "category": "AERODROME",
+        "subcategory": "RUNWAY",
+        "affected_elements": [
+          { "type": "RUNWAY", "identifier": "09R/27L", "effect": "CLOSED" }
+        ]
+      }
+    },
+    {
+      "id": "8c4a9d21-7e3b-4f60-a2d5-1b9e8c7f2a02",
+      "notam_number": "A4013/26",
+      "location": "EGLL",
+      "icao_code": "EGLL",
+      "starts_at": "2026-01-01T00:00:00Z",
+      "ends_at": "2099-12-31T23:59:00Z",
+      "issued_at": "2025-12-19T14:30:00Z",
+      "is_estimated": false,
+      "is_permanent": false,
+      "message": "LIT CRANE OPR WI AREA BOUNDED BY:\n512745N 0002740W - 512745N 0002736W - 512743N 0002736W -\n512743N 0002740W - 512745N 0002740W (HEATHROW).\nMAX HGT 92FT AGL/ 171FT AMSL. NO CRANE OPR IN LVP. CRANE REF 2026091783",
+      "icao_message": "A4013/26 NOTAMN\nQ) EGTT/QOBCE/IV/M/AE/000/002/5128N00028W001\nA) EGLL B) 2601010000 C) 2912312359\nE) LIT CRANE OPR WI AREA BOUNDED BY:\n512745N 0002740W - 512745N 0002736W - 512743N 0002736W -\n512743N 0002740W - 512745N 0002740W (HEATHROW).\nMAX HGT 92FT AGL/ 171FT AMSL. NO CRANE OPR IN LVP. CRANE REF 2026091783",
+      "qcode": "QOBCE",
+      "classification": "INTL",
+      "notam_type": "N",
+      "interpretation": {
+        "description": "Lit crane operating within the Heathrow manoeuvring area.",
+        "excerpt": "Lit crane operating, max height 92 ft AGL.",
+        "category": "OBSTACLES",
+        "subcategory": "CRANE",
+        "affected_elements": [],
+        "map_elements": [
+          {
+            "element_type": "circle",
+            "description": "Crane position",
+            "coordinates": [
+              { "lat": 51.4625, "lon": -0.46111, "radius_nm": 0.05, "raw_radius": "100M", "raw_string": "512745N 0002740W" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "2f6d1b3e-9a85-4c17-b0e4-6d2a7f9c3b03",
+      "notam_number": "A4014/26",
+      "location": "EGLL",
+      "icao_code": "EGLL",
+      "starts_at": "2026-01-01T00:00:00Z",
+      "ends_at": "2099-12-31T23:59:00Z",
+      "issued_at": "2025-12-20T08:05:00Z",
+      "is_estimated": false,
+      "is_permanent": false,
+      "message": "TWY A NORTH CLSD BTN TWY C AND TWY E.",
+      "icao_message": "A4014/26 NOTAMN\nQ) EGTT/QMXLC/IV/NBO/A/000/999/5128N00028W005\nA) EGLL B) 2601010000 C) 2912312359\nE) TWY A NORTH CLSD BTN TWY C AND TWY E.",
+      "qcode": "QMXLC",
+      "classification": "INTL",
+      "notam_type": "N",
+      "interpretation": {
+        "description": "Taxiway A north section is closed between taxiways C and E.",
+        "excerpt": "TWY A NORTH CLSD.",
+        "category": "AERODROME",
+        "subcategory": "TAXIWAY",
+        "affected_elements": [
+          { "type": "TAXIWAY", "identifier": "A", "effect": "CLOSED" }
+        ]
+      }
+    },
+    {
+      "id": "7e9a2c5d-1b4f-4a3e-8d6c-f0b1e2a4c904",
+      "notam_number": "A4015/26",
+      "location": "EGLL",
+      "icao_code": "EGLL",
+      "starts_at": "2026-01-01T00:00:00Z",
+      "ends_at": "2099-12-31T23:59:00Z",
+      "issued_at": "2025-12-21T11:47:00Z",
+      "is_estimated": false,
+      "is_permanent": false,
+      "message": "ILS RWY 27L U/S.",
+      "icao_message": "A4015/26 NOTAMN\nQ) EGTT/QICAS/IV/NBO/A/000/999/5128N00028W005\nA) EGLL B) 2601010000 C) 2912312359\nE) ILS RWY 27L U/S.",
+      "qcode": "QICAS",
+      "classification": "INTL",
+      "notam_type": "N",
+      "interpretation": {
+        "description": "The ILS for runway 27L is unserviceable.",
+        "excerpt": "ILS RWY 27L U/S.",
+        "category": "NAVIGATION",
+        "subcategory": "ILS",
+        "affected_elements": [
+          { "type": "NAVAID", "identifier": "ILS RWY 27L", "effect": "UNSERVICEABLE" }
+        ]
+      }
+    },
+    {
+      "id": "c3d8f1a6-6e2b-4d9f-93a7-5b8c0e1d2f05",
+      "notam_number": "A3188/25",
+      "location": "EGLL",
+      "icao_code": "EGLL",
+      "starts_at": "2025-05-01T00:00:00Z",
+      "ends_at": "2025-06-01T00:00:00Z",
+      "issued_at": "2025-04-28T10:00:00Z",
+      "is_estimated": false,
+      "is_permanent": false,
+      "message": "RWY 09L/27R CLSD DUE MAINT.",
+      "icao_message": "A3188/25 NOTAMN\nQ) EGTT/QMRLC/IV/NBO/A/000/999/5128N00028W005\nA) EGLL B) 2505010000 C) 2506010000\nE) RWY 09L/27R CLSD DUE MAINT.",
+      "qcode": "QMRLC",
+      "classification": "INTL",
+      "notam_type": "N",
+      "interpretation": {
+        "description": "Runway 09L/27R closed for maintenance (expired).",
+        "excerpt": "RWY 09L/27R CLSD DUE MAINT.",
+        "category": "AERODROME",
+        "subcategory": "RUNWAY",
+        "affected_elements": [
+          { "type": "RUNWAY", "identifier": "09L/27R", "effect": "CLOSED" }
+        ]
+      }
+    },
+    {
+      "id": "4a0b7e92-d5c1-4f38-a6e9-27f3b8d1c706",
+      "notam_number": "A0001/26",
+      "location": "EGLL",
+      "icao_code": "EGLL",
+      "starts_at": "2026-01-01T00:00:00Z",
+      "ends_at": "2099-12-31T23:59:00Z",
+      "issued_at": "2025-12-01T00:00:00Z",
+      "is_estimated": false,
+      "is_permanent": true,
+      "message": "BIRD HAZARD IN VICINITY OF AD.",
+      "icao_message": "A0001/26 NOTAMN\nQ) EGTT/QWLHW/IV/NBO/A/000/999/5128N00028W005\nA) EGLL B) 2601010000 C) PERM\nE) BIRD HAZARD IN VICINITY OF AD.",
+      "qcode": "QWLHW",
+      "classification": "INTL",
+      "notam_type": "N",
+      "interpretation": {
+        "description": "Bird hazard in the vicinity of the aerodrome. Permanent.",
+        "excerpt": "Bird hazard in vicinity of AD.",
+        "category": "WILDLIFE",
+        "subcategory": "BIRDS",
+        "affected_elements": []
+      }
+    },
+    {
+      "id": "e61f5c08-2a9d-4b7e-bc13-8d4e9a0f1e07",
+      "notam_number": "A4020/26",
+      "location": "EGKK",
+      "icao_code": "EGKK",
+      "starts_at": "2026-01-01T00:00:00Z",
+      "ends_at": "2099-12-31T23:59:00Z",
+      "issued_at": "2025-12-22T07:20:00Z",
+      "is_estimated": false,
+      "is_permanent": false,
+      "message": "TEMPORARY CRANE OPR PSN 510859N 0001108W (GATWICK). MAX HGT 120FT AGL 190FT AMSL.",
+      "icao_message": "A4020/26 NOTAMN\nQ) EGTT/QOBCE/IV/M/AE/000/003/5108N00011W002\nA) EGKK B) 2601010000 C) 2912312359\nE) TEMPORARY CRANE OPR PSN 510859N 0001108W (GATWICK). MAX HGT 120FT AGL 190FT AMSL.",
+      "qcode": "QOBCE",
+      "classification": "INTL",
+      "notam_type": "N",
+      "interpretation": {
+        "description": "Temporary crane operating near Gatwick.",
+        "excerpt": "Temporary crane, max height 120 ft AGL.",
+        "category": "OBSTACLES",
+        "subcategory": "CRANE",
+        "affected_elements": [],
+        "map_elements": [
+          {
+            "element_type": "circle",
+            "description": "Crane position",
+            "coordinates": [
+              { "lat": 51.14972, "lon": -0.18556, "radius_nm": 0.05, "raw_radius": "100M", "raw_string": "510859N 0001108W" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "1d7b3a4f-8c6e-4e25-9f0a-c2e5b6d7a808",
+      "notam_number": "A4021/26",
+      "location": "EGKK",
+      "icao_code": "EGKK",
+      "starts_at": "2026-01-01T00:00:00Z",
+      "ends_at": "2099-12-31T23:59:00Z",
+      "issued_at": "2025-12-22T16:45:00Z",
+      "is_estimated": false,
+      "is_permanent": false,
+      "message": "RWY 08R/26L CLSD. RWY 08L/26R IN USE 2310-0550.",
+      "icao_message": "A4021/26 NOTAMN\nQ) EGTT/QMRLC/IV/NBO/A/000/999/5108N00011W005\nA) EGKK B) 2601010000 C) 2912312359\nE) RWY 08R/26L CLSD. RWY 08L/26R IN USE 2310-0550.",
+      "qcode": "QMRLC",
+      "classification": "INTL",
+      "notam_type": "N",
+      "interpretation": {
+        "description": "Runway 08R/26L is closed. Runway 08L/26R is in use 2310-0550.",
+        "excerpt": "RWY 08R/26L CLSD.",
+        "category": "AERODROME",
+        "subcategory": "RUNWAY",
+        "affected_elements": [
+          { "type": "RUNWAY", "identifier": "08R/26L", "effect": "CLOSED" }
+        ]
+      }
+    }
+  ],
+  "total_count": 8,
+  "page": 1,
+  "per_page": 30
+}

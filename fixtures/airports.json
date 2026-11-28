@@ -1,0 +1,23 @@
+{
+  "_comment": "Approximate data for offline testing only. Not for navigation.",
+  "airports": [
+    {
+      "icao": "EGLL",
+      "lat": 51.4775,
+      "lon": -0.4614,
+      "runways": [
+        { "designator": "09L/27R", "centerLat": 51.4775, "centerLon": -0.4614, "headingTrue": 89.7, "lengthM": 3902, "widthM": 50 },
+        { "designator": "09R/27L", "centerLat": 51.4649, "centerLon": -0.4614, "headingTrue": 89.7, "lengthM": 3660, "widthM": 50 }
+      ]
+    },
+    {
+      "icao": "EGKK",
+      "lat": 51.1481,
+      "lon": -0.1903,
+      "runways": [
+        { "designator": "08R/26L", "centerLat": 51.1481, "centerLon": -0.1903, "headingTrue": 79.6, "lengthM": 3316, "widthM": 45 },
+        { "designator": "08L/26R", "centerLat": 51.1566, "centerLon": -0.1900, "headingTrue": 79.6, "lengthM": 2565, "widthM": 46 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# Progress
+
+## Current state
+
+Phase 1 core exists as C# / .NET 8 code and passes 227 unit tests on the ARM64 dev laptop. The full pipeline runs offline: `--provider fixture --no-sim` fetches NOTAMs, classifies them, plans objects, "spawns" them to a log and serves the viewer. **Nothing sim-facing has ever run**: there is no MSFS, SDK or `SimConnect.dll` on this machine. The Notamify provider has never talked to the real service (no key). Test NOTAM source is now NOTAC (`--provider notac`, `NOTAC_API_KEY`), written from its docs and not yet run with a real token (a fake one gets the expected 401). It syncs through NOTAC's delta feed into a SQLite mirror, so after the first load it fetches only changes. 251 tests pass. Nothing is committed yet.
+
+## Done
+
+- 2026-11-17: Research and planning docs written (commits 51ff5c9, 701b122).
+- 2026-11-23: Orchestrator setup: CLAUDE.md, `builder` and `reviewer` agents, `reflect` skill, progress / decisions / known-issues docs.
+- 2026-11-24: Phase 0 question 1 test client (`tests/phase0/spawn_simobject.py`). Not run against a sim.
+- 2026-11-26: Phase 1 core built by Haiku builders, each in an isolated copy, merged and checked by the orchestrator.
+  - `src/NoticeToSimPilots.Core`: models, geo maths, ICAO coordinate parser, NOTAM classifier, object planner, reconciler (spawn backoff), SQLite cache, orchestrator, config loader, providers (Notamify, NATS PIB, fixture).
+  - `src/NoticeToSimPilots.Sim`: SimConnect P/Invoke, dispatch thread, aircraft tracker, object spawner, airport facilities. Compile-checked, unit-tested for the pure parts, reviewed against the Phase 0 script. Not run.
+  - `src/NoticeToSimPilots.App`: console exe, command line, `--no-sim` fakes, localhost viewer (`/`, `/api/status`, `/api/notams`). The sim's Quit message cancels the run, which removes spawned objects.
+  - Checks run by the orchestrator: Release build 0 warnings, 227 tests pass, offline end-to-end run (EGLL fixture: 3 live objects, correct status for all 8 NOTAMs).
+  - Real-feed check: classifier run over the live NATS UK feed (1,437 NOTAMs). It found 14 obstacle false positives and a "TURNING LOOP RWY .. CLSD" false closure; both fixed and now covered by tests. Final: 334 obstacles, 16 runway closures, 23 taxiway closures (list only).
+- 2026-11-28: `NotacProvider` added (test provider, see decisions.md and known-issues.md), wired into config, command line and `ProviderFactory`; `NotamifyJson` helpers made `internal` and shared.
+- 2026-11-28: NOTAC provider moved to the delta feed with a persistent mirror (`NotamCache.DeltaApply/DeltaLoad/DeltaState`). The cache is now created in `Program` before the provider. 24 new tests (provider and cache); a mutation check of the cursor-sharing logic failed the expected test.
+
+## Next
+
+1. **On the x64 PC** (needs MSFS 2024 with a flight loaded): `dotnet publish src/NoticeToSimPilots.App -c Release -r win-x64`, set `SIMCONNECT_DLL` to the SDK's `SimConnect.dll` and `NOTAC_API_KEY` to a NOTAC token (request one from NOTAC), run it with `--provider notac`, and send back the console log. What to look for:
+   - the first facility message's id and size, and one real airport's runway data (the facility decoding is built from conflicting docs, see known-issues);
+   - whether a stock crane title spawns and stays;
+   - whether the runway heading is true or magnetic.
+2. Phase 0 is still open: build the custom SimObject package (`NTSP_ClosureCross` does not exist, so runway crosses will be rejected by the sim), run `spawn_simobject.py`, and answer questions 2-4 in `roadmap.md`.
+3. 1 December 2026: apply for the SkyLink free trial (`skylinkapi.com/apply/`), then add a SkyLink provider from its public OpenAPI spec. Worth one email to notams@faa.gov about the FAA feed for the product.
+4. Notamify: get a key, run the provider once against the real API, and confirm the status codes for no credits, rate limit and unknown airport (assumed, not seen).
+5. Decide what to do about multi-runway NOTAMs and the taxiway closures (Phase 2).
+6. Not built: tray icon, settings UI, installer, licence, SimBrief mode, EFB app.

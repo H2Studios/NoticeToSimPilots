@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Test fixture for NatsPibProvider. Shaped like the NATS PIB feed (https://pibs.nats.co.uk/operational/pibs/PIB.xml).
+    NOTAM elements are copied verbatim from the real feed (A3733/26 EGLL, A3781/26 EGLL, A4528/26 EGLL,
+    A4690/26 EGKK, C7745/26 EGNH) except where an XML comment says HAND-WRITTEN.
+    Note: the real feed has no Type C (cancellation) and no EST EndValidity; those are hand-written below and in the tests.
+-->
+<Pib PIBType="F" PIBId="400000135663110" NewNOTAMDuration="250">
+    <FIRSection>
+        <ADSection>
+            <Code>EGLL</Code>
+            <Name>LONDON HEATHROW</Name>
+            <NotamList>
+                <Notam OriginalMessage="false" PIBSection="AD">
+                    <NOF>EGGN</NOF>
+                    <Series>A</Series>
+                    <Number>3733</Number>
+                    <Year>26</Year>
+                    <Type>N</Type>
+                    <QLine>
+                        <FIR>EGTT</FIR>
+                        <Code23>OB</Code23>
+                        <Code45>CE</Code45>
+                        <Traffic>IV</Traffic>
+                        <Purpose>M</Purpose>
+                        <Scope>AE</Scope>
+                        <Lower>0</Lower>
+                        <Upper>2</Upper>
+                    </QLine>
+                    <Coordinates>5128N00028W</Coordinates>
+                    <Radius>1</Radius>
+                    <ItemA>EGLL</ItemA>
+                    <StartValidity>2609222130</StartValidity>
+                    <EndValidity>2612180430</EndValidity>
+                    <ItemD>22 SEP-23 OCT 2130-0330, 24 OCT 2130-0430, 25 OCT-17 DEC 2230-0430</ItemD>
+                    <ItemE>LIT CRANE OPR WI AREA BOUNDED BY:
+512745N 0002740W - 512745N 0002736W - 512743N 0002736W -
+512743N 0002740W - 512745N 0002740W (HEATHROW).
+MAX HGT 92FT AGL/ 171FT AMSL. NO CRANE OPR IN LVP. NO APCH OR DEP TO
+OR FROM RWY 09R/27L WILL TAKE PLACE WHEN CRANE IS OPR. CRANE REF
+2026091783</ItemE>
+                    <Marker>+</Marker>
+                    <NotamStoreDate>220920261527</NotamStoreDate>
+                </Notam>
+                <Notam OriginalMessage="false" PIBSection="AD">
+                    <NOF>EGGN</NOF>
+                    <Series>A</Series>
+                    <Number>3781</Number>
+                    <Year>26</Year>
+                    <Type>N</Type>
+                    <QLine>
+                        <FIR>EGTT</FIR>
+                        <Code23>MX</Code23>
+                        <Code45>LC</Code45>
+                        <Traffic>IV</Traffic>
+                        <Purpose>BO</Purpose>
+                        <Scope>A</Scope>
+                        <Lower>0</Lower>
+                        <Upper>999</Upper>
+                    </QLine>
+                    <Coordinates>5129N00028W</Coordinates>
+                    <Radius>5</Radius>
+                    <ItemA>EGLL</ItemA>
+                    <StartValidity>2609302350</StartValidity>
+                    <EndValidity>2612162350</EndValidity>
+                    <ItemE>TWY A NORTH CLSD BTN TWY C AND TWY E.</ItemE>
+                    <Marker>+</Marker>
+                    <NotamStoreDate>250920261857</NotamStoreDate>
+                </Notam>
+                <Notam OriginalMessage="false" PIBSection="AD">
+                    <NOF>EGGN</NOF>
+                    <Series>A</Series>
+                    <Number>4528</Number>
+                    <Year>26</Year>
+                    <Type>N</Type>
+                    <QLine>
+                        <FIR>EGTT</FIR>
+                        <Code23>MR</Code23>
+                        <Code45>LC</Code45>
+                        <Traffic>IV</Traffic>
+                        <Purpose>NBO</Purpose>
+                        <Scope>A</Scope>
+                        <Lower>0</Lower>
+                        <Upper>999</Upper>
+                    </QLine>
+                    <Coordinates>5129N00028W</Coordinates>
+                    <Radius>5</Radius>
+                    <ItemA>EGLL</ItemA>
+                    <StartValidity>2611252330</StartValidity>
+                    <EndValidity>2611260415</EndValidity>
+                    <ItemE>RWY 09L/27R AND RWY 09R/27L CLSD. START OF RWY CLSD WILL BE
+DELAYED UNTIL SKED MOV ARE COMPLETE. MOV DELAYED INTO NIGHT QUOTA
+PERIOD ARE STILL SUBJ AD AUTHORITY APPROVAL. FOR INFO CTC AD DUTY
+MANAGER (+44 20 8745 7373)</ItemE>
+                    <Marker>+</Marker>
+                    <NotamStoreDate>111120261121</NotamStoreDate>
+                </Notam>
+                <!-- HAND-WRITTEN (not in the real feed): a cancellation. Type C must be skipped by ParseFeed. -->
+                <Notam OriginalMessage="false" PIBSection="AD">
+                    <NOF>EGGN</NOF>
+                    <Series>A</Series>
+                    <Number>3734</Number>
+                    <Year>26</Year>
+                    <Type>C</Type>
+                    <Coordinates>5128N00028W</Coordinates>
+                    <Radius>1</Radius>
+                    <ItemA>EGLL</ItemA>
+                    <StartValidity>2609222130</StartValidity>
+                    <EndValidity>2612180430</EndValidity>
+                    <ItemE>CANCEL A3733/26</ItemE>
+                    <Marker>+</Marker>
+                    <NotamStoreDate>220920261600</NotamStoreDate>
+                </Notam>
+                <!-- HAND-WRITTEN (not in the real feed): two locations in ItemA, for multi-location handling. -->
+                <Notam OriginalMessage="false" PIBSection="AD">
+                    <NOF>EGGN</NOF>
+                    <Series>A</Series>
+                    <Number>9001</Number>
+                    <Year>26</Year>
+                    <Type>N</Type>
+                    <QLine>
+                        <FIR>EGTT</FIR>
+                        <Code23>MR</Code23>
+                        <Code45>LT</Code45>
+                        <Traffic>IV</Traffic>
+                        <Purpose>NBO</Purpose>
+                        <Scope>A</Scope>
+                        <Lower>0</Lower>
+                        <Upper>999</Upper>
+                    </QLine>
+                    <Coordinates>5128N00028W</Coordinates>
+                    <Radius>1</Radius>
+                    <ItemA>EGLL EGKK</ItemA>
+                    <StartValidity>2611260000</StartValidity>
+                    <EndValidity>2611302359</EndValidity>
+                    <ItemE>HAND-WRITTEN TEST TEXT
+SPANS TWO LINES</ItemE>
+                    <Marker>+</Marker>
+                    <NotamStoreDate>260920261200</NotamStoreDate>
+                </Notam>
+            </NotamList>
+        </ADSection>
+        <ADSection>
+            <Code>EGKK</Code>
+            <Name>LONDON GATWICK</Name>
+            <NotamList>
+                <Notam OriginalMessage="false" PIBSection="AD">
+                    <NOF>EGGN</NOF>
+                    <Series>A</Series>
+                    <Number>4690</Number>
+                    <Year>26</Year>
+                    <Type>N</Type>
+                    <QLine>
+                        <FIR>EGTT</FIR>
+                        <Code23>MR</Code23>
+                        <Code45>LC</Code45>
+                        <Traffic>IV</Traffic>
+                        <Purpose>NBO</Purpose>
+                        <Scope>A</Scope>
+                        <Lower>0</Lower>
+                        <Upper>999</Upper>
+                    </QLine>
+                    <Coordinates>5109N00011W</Coordinates>
+                    <Radius>5</Radius>
+                    <ItemA>EGKK</ItemA>
+                    <StartValidity>2611252300</StartValidity>
+                    <EndValidity>2611280600</EndValidity>
+                    <ItemD>2300-0600</ItemD>
+                    <ItemE>RWY 08R/26L CLSD. RWY 08L/26R IN USE 2310-0550. LIGHTS FOR CLSD
+RWY 08R/26L AND PARALLEL TWY NOT VISIBLE ON APCH. FROM 2300-2310
+AND 0550-0600 NEITHER RWY 08R/26L OR RWY 08L/26R WILL BE AVBL TO
+ALLOW FOR THE CHANGE OF RWY. LAST DEPARTURE 5 MIN BEFORE CHANGEOVER.</ItemE>
+                    <Marker>+</Marker>
+                    <NotamStoreDate>201120261534</NotamStoreDate>
+                </Notam>
+            </NotamList>
+        </ADSection>
+        <ADSection>
+            <Code>EGNH</Code>
+            <Name>BLACKPOOL</Name>
+            <NotamList>
+                <Notam OriginalMessage="false" PIBSection="AD">
+                    <NOF>EGGN</NOF>
+                    <Series>C</Series>
+                    <Number>7745</Number>
+                    <Year>26</Year>
+                    <Type>N</Type>
+                    <QLine>
+                        <FIR>EGTT</FIR>
+                        <Code23>MX</Code23>
+                        <Code45>XX</Code45>
+                        <Traffic>IV</Traffic>
+                        <Purpose>M</Purpose>
+                        <Scope>A</Scope>
+                        <Lower>0</Lower>
+                        <Upper>999</Upper>
+                    </QLine>
+                    <Coordinates>5346N00302W</Coordinates>
+                    <Radius>5</Radius>
+                    <ItemA>EGNH</ItemA>
+                    <StartValidity>2611251701</StartValidity>
+                    <EndValidity>PERM</EndValidity>
+                    <ItemE>TWY ALPHA PAVEMENT CLASSIFICATION RATING (PCR) VALUES ARE 
+119 F/B/W/T. EGNH AD 2.8, UK AIP DATASET REFERS.</ItemE>
+                    <Marker>+</Marker>
+                    <NotamStoreDate>251120261712</NotamStoreDate>
+                </Notam>
+            </NotamList>
+        </ADSection>
+    </FIRSection>
+</Pib>
